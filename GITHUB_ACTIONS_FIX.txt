@@ -1,0 +1,13 @@
+GitHub Actions fix for exit code 127
+
+This project does not contain Gradle Wrapper scripts (gradlew / gradlew.bat). The previous workflow may have tried to invoke ./gradlew, or invoked gradle without installing it. Either case can produce exit code 127 (command not found).
+
+The included .github/workflows/build.yml avoids that issue by:
+- installing JDK 25,
+- installing a current Gradle distribution through gradle/actions/setup-gradle,
+- running `gradle clean build`,
+- uploading build/libs/*.jar as a GitHub Actions artifact.
+
+Replace the repository's existing workflow file with this one. The file assumes build.gradle is in the repository root. If your repo has BreadMotion/build.gradle in a subfolder, set `defaults.run.working-directory: BreadMotion` at the job level and change the artifact path to `BreadMotion/build/libs/*.jar`.
+
+A successful workflow setup only fixes the missing-command error. The build may expose further Java/Fabric API errors; inspect the first actual compiler or Gradle error if that happens.
